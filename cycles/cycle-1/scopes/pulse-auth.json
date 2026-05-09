@@ -1,0 +1,114 @@
+{
+  "id": "pulse-auth",
+  "title": "OAuth Integrations + Team Setup",
+  "description": "Connect to Slack and GitHub via OAuth, configure team members and working hours, establish data permissions. This is the foundation \u2014 no signal processing yet.",
+  "scope_type": "full-stack",
+  "status": "shaped",
+  "hill_position": 0.0,
+  "appetite_weeks": 1.5,
+  "project_context": {
+    "is_new_project": true,
+    "is_mvp_scope": true,
+    "cycle_number": 1,
+    "mvp_rationale": "Without OAuth, no data flows. Without team setup, signals can't be normalized. Must be first scope.",
+    "cycle_2_seeds": []
+  },
+  "tasks": [
+    {
+      "id": "auth-1",
+      "description": "Implement Slack OAuth flow (read-only scopes: channels:history, users:read)",
+      "status": "not-started",
+      "hill_impact": 0.15
+    },
+    {
+      "id": "auth-2",
+      "description": "Implement GitHub OAuth flow (read-only scopes: read:org, repo)",
+      "status": "not-started",
+      "hill_impact": 0.15
+    },
+    {
+      "id": "auth-3",
+      "description": "Build team setup UI: add team members (Slack handles + GitHub usernames), set working hours, timezone",
+      "status": "not-started",
+      "hill_impact": 0.1
+    },
+    {
+      "id": "auth-4",
+      "description": "Store OAuth tokens securely (encrypted at rest)",
+      "status": "not-started",
+      "hill_impact": 0.05
+    },
+    {
+      "id": "auth-5",
+      "description": "Create connection status UI showing which integrations are active",
+      "status": "not-started",
+      "hill_impact": 0.05
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "auth-u1",
+      "description": "What exact OAuth scopes does Slack require for message metadata (not content)?",
+      "resolved": false,
+      "resolution": null,
+      "risk": "medium"
+    },
+    {
+      "id": "auth-u2",
+      "description": "How do GitHub OAuth permissions work for org-level PR data vs repo-level?",
+      "resolved": false,
+      "resolution": null,
+      "risk": "medium"
+    },
+    {
+      "id": "auth-u3",
+      "description": "Can we access DMs or only public channels? What if team uses DMs heavily?",
+      "resolved": false,
+      "resolution": null,
+      "risk": "low"
+    }
+  ],
+  "test_scenarios": [
+    {
+      "id": "ts1-auth",
+      "description": "Manager clicks 'Connect Slack', grants permissions, sees 'Connected' status",
+      "priority": "critical"
+    },
+    {
+      "id": "ts2-auth",
+      "description": "Manager adds 3 team members with Slack handles and GitHub usernames, saves successfully",
+      "priority": "critical"
+    },
+    {
+      "id": "ts3-auth",
+      "description": "OAuth token is encrypted in database, never exposed in frontend",
+      "priority": "high"
+    }
+  ],
+  "architecture_decisions": [
+    {
+      "id": "auth-d1",
+      "question": "How to store OAuth tokens securely?",
+      "decision": "Encrypt with AES-256-GCM using environment key. Store in Postgres. Never log or expose.",
+      "rationale": "Tokens grant access to company data. Encryption at rest is minimum viable security."
+    }
+  ],
+  "no_gos": [
+    "Store message content",
+    "Request write permissions",
+    "Support self-hosted Slack/GitHub Enterprise in v1",
+    "Individual user onboarding flow (EM sets up everything)"
+  ],
+  "rabbit_holes": [
+    "Slack bot user vs workspace token \u2014 scope differences are confusing",
+    "GitHub OAuth App vs GitHub App \u2014 different permission models",
+    "Token refresh logic could become complex if we support many providers"
+  ],
+  "open_questions": [
+    "Should we support disconnecting/reconnecting integrations?",
+    "What happens if a team member leaves Slack but is still in Pulse config?"
+  ],
+  "has_hero_screens": true,
+  "mockup_status": "not-started",
+  "needs_spike": false
+}

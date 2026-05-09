@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+*.log
+
+# Secrets
+*.key
+*.pem
+.env
+.env.local
+
+# OhMyOpenCode runtime
+.sisyphus/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test outputs
+/tmp/
+*.tmp

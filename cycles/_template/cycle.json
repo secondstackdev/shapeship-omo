@@ -1,0 +1,7 @@
+{
+  "name": "cycle-name",
+  "start_date": "YYYY-MM-DD",
+  "end_date": "YYYY-MM-DD",
+  "status": "planning|active|completed",
+  "scopes": ["scope-id-1", "scope-id-2"]
+}

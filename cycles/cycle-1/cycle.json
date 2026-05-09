@@ -1,0 +1,7 @@
+{
+  "name": "cycle-1",
+  "start_date": "2026-05-09",
+  "end_date": "2026-06-20",
+  "status": "active",
+  "scopes": ["pulse-auth", "pulse-signals", "pulse-dashboard", "pulse-alerts"]
+}

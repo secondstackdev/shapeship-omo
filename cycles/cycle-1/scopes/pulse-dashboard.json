@@ -1,0 +1,131 @@
+{
+  "id": "pulse-dashboard",
+  "title": "Dashboard UI + Trend Visualization",
+  "description": "Single-page dashboard showing team pulse score, 4-week trend chart, signal breakdown, and team configuration. The primary user interface for managers.",
+  "scope_type": "frontend",
+  "status": "shaped",
+  "hill_position": 0.0,
+  "appetite_weeks": 1.5,
+  "project_context": {
+    "is_new_project": true,
+    "is_mvp_scope": true,
+    "cycle_number": 1,
+    "mvp_rationale": "The user-facing value. Manager needs to see and understand the signal.",
+    "cycle_2_seeds": []
+  },
+  "tasks": [
+    {
+      "id": "dash-1",
+      "description": "Build main dashboard layout: header, pulse score card, trend chart, signal breakdown",
+      "status": "not-started",
+      "hill_impact": 0.15
+    },
+    {
+      "id": "dash-2",
+      "description": "Implement pulse score display: large number, color (green/yellow/red), week-over-week change",
+      "status": "not-started",
+      "hill_impact": 0.1
+    },
+    {
+      "id": "dash-3",
+      "description": "Build trend chart: 4-week line chart with color-coded zones",
+      "status": "not-started",
+      "hill_impact": 0.1
+    },
+    {
+      "id": "dash-4",
+      "description": "Implement signal breakdown panel: 4 signals with current value, change, and brief explanation",
+      "status": "not-started",
+      "hill_impact": 0.1
+    },
+    {
+      "id": "dash-5",
+      "description": "Build team config page: edit team members, working hours, timezone",
+      "status": "not-started",
+      "hill_impact": 0.05
+    },
+    {
+      "id": "dash-6",
+      "description": "Implement empty state: 'Connect your tools to see your team pulse'",
+      "status": "not-started",
+      "hill_impact": 0.05
+    },
+    {
+      "id": "dash-7",
+      "description": "Implement loading state while fetching latest data",
+      "status": "not-started",
+      "hill_impact": 0.05
+    },
+    {
+      "id": "dash-8",
+      "description": "Add responsive design: usable on tablet and desktop (mobile deferred to v2)",
+      "status": "not-started",
+      "hill_impact": 0.05
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "dash-u1",
+      "description": "What chart library works best with our stack? (Recharts, Chart.js, D3?)",
+      "resolved": false,
+      "resolution": null,
+      "risk": "low"
+    },
+    {
+      "id": "dash-u2",
+      "description": "How to explain signal calculations to non-technical managers without overwhelming them?",
+      "resolved": false,
+      "resolution": null,
+      "risk": "medium"
+    }
+  ],
+  "test_scenarios": [
+    {
+      "id": "ts1-dash",
+      "description": "Manager opens dashboard. Pulse score renders within 3 seconds. Trend chart visible.",
+      "priority": "critical"
+    },
+    {
+      "id": "ts2-dash",
+      "description": "Score changes from green to yellow. Dashboard updates color immediately on next load.",
+      "priority": "critical"
+    },
+    {
+      "id": "ts3-dash",
+      "description": "Manager clicks signal breakdown. Sees 4 signals with values and explanations.",
+      "priority": "high"
+    },
+    {
+      "id": "ts4-dash",
+      "description": "Dashboard works on tablet (iPad). Layout adapts gracefully.",
+      "priority": "medium"
+    }
+  ],
+  "architecture_decisions": [
+    {
+      "id": "dash-d1",
+      "question": "Chart library choice?",
+      "decision": "Recharts (React wrapper for D3). Declarative, fits React mental model, good defaults.",
+      "rationale": "Team knows React. Recharts handles responsiveness and animations out of box."
+    }
+  ],
+  "no_gos": [
+    "Mobile app or PWA",
+    "Real-time updates (manual refresh only)",
+    "Individual-level views",
+    "Customizable dashboards",
+    "Export to PDF/CSV"
+  ],
+  "rabbit_holes": [
+    "Chart customization could consume days — keep it simple (line chart only)",
+    "Responsive design for mobile could expand scope significantly",
+    "Accessibility for charts (screen readers) is non-trivial"
+  ],
+  "open_questions": [
+    "Should we show 'insufficient data' state before baseline is established?",
+    "What date format works best for international teams?"
+  ],
+  "has_hero_screens": true,
+  "mockup_status": "not-started",
+  "needs_spike": false
+}

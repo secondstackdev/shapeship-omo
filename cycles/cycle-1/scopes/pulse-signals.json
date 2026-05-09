@@ -1,0 +1,157 @@
+{
+  "id": "pulse-signals",
+  "title": "Signal Extraction + Aggregation Pipeline",
+  "description": "Daily batch job that reads Slack and GitHub data, calculates 4 signals (communication rhythm, code velocity, after-hours activity, responsiveness), aggregates at team level, stores metrics.",
+  "scope_type": "backend",
+  "status": "shaped",
+  "hill_position": 0.0,
+  "appetite_weeks": 2,
+  "project_context": {
+    "is_new_project": true,
+    "is_mvp_scope": true,
+    "cycle_number": 1,
+    "mvp_rationale": "The core value proposition. Without signal processing, Pulse is just an OAuth demo.",
+    "cycle_2_seeds": []
+  },
+  "tasks": [
+    {
+      "id": "sig-1",
+      "description": "Build Slack data fetcher: message count per channel per day, reaction counts, thread participation",
+      "status": "not-started",
+      "hill_impact": 0.15
+    },
+    {
+      "id": "sig-2",
+      "description": "Build GitHub data fetcher: PR open/close/merge counts, review turnaround time, commit timestamps",
+      "status": "not-started",
+      "hill_impact": 0.15
+    },
+    {
+      "id": "sig-3",
+      "description": "Implement signal calculation: communication rhythm (message volume variance vs baseline)",
+      "status": "not-started",
+      "hill_impact": 0.1
+    },
+    {
+      "id": "sig-4",
+      "description": "Implement signal calculation: code velocity (PR throughput vs baseline)",
+      "status": "not-started",
+      "hill_impact": 0.1
+    },
+    {
+      "id": "sig-5",
+      "description": "Implement signal calculation: after-hours activity (commits/messages outside working hours)",
+      "status": "not-started",
+      "hill_impact": 0.1
+    },
+    {
+      "id": "sig-6",
+      "description": "Implement signal calculation: responsiveness (reply latency, review turnaround)",
+      "status": "not-started",
+      "hill_impact": 0.1
+    },
+    {
+      "id": "sig-7",
+      "description": "Build baseline calculator: first 14 days establish team baseline for normalization",
+      "status": "not-started",
+      "hill_impact": 0.1
+    },
+    {
+      "id": "sig-8",
+      "description": "Build daily batch scheduler (node-cron) to run at 2am",
+      "status": "not-started",
+      "hill_impact": 0.05
+    },
+    {
+      "id": "sig-9",
+      "description": "Store aggregate metrics only, discard raw message/PR data after processing",
+      "status": "not-started",
+      "hill_impact": 0.05
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "sig-u1",
+      "description": "What baseline period is needed for meaningful normalization? (1 week? 2 weeks? 4 weeks?)",
+      "resolved": false,
+      "resolution": null,
+      "risk": "high"
+    },
+    {
+      "id": "sig-u2",
+      "description": "How to handle weekends, holidays, PTO in signal calculation?",
+      "resolved": false,
+      "resolution": null,
+      "risk": "medium"
+    },
+    {
+      "id": "sig-u3",
+      "description": "Do Slack reactions count as communication? What about emoji-only responses?",
+      "resolved": false,
+      "resolution": null,
+      "risk": "low"
+    },
+    {
+      "id": "sig-u4",
+      "description": "How to detect 'reply latency' without storing message content (need thread structure)?",
+      "resolved": false,
+      "resolution": null,
+      "risk": "medium"
+    }
+  ],
+  "test_scenarios": [
+    {
+      "id": "ts1-sig",
+      "description": "Daily batch runs at 2am, processes previous day's data, stores 4 signals in database",
+      "priority": "critical"
+    },
+    {
+      "id": "ts2-sig",
+      "description": "After 14 days of data, baseline is established and pulse score is calculated",
+      "priority": "critical"
+    },
+    {
+      "id": "ts3-sig",
+      "description": "No individual data is stored — only team-level aggregates",
+      "priority": "high"
+    },
+    {
+      "id": "ts4-sig",
+      "description": "Batch job handles API rate limits gracefully (exponential backoff)",
+      "priority": "high"
+    }
+  ],
+  "architecture_decisions": [
+    {
+      "id": "sig-d1",
+      "question": "How to handle signal normalization?",
+      "decision": "Z-score within team over rolling 14-day window. Simple, explainable, no ML needed.",
+      "rationale": "ML models need 8+ weeks of data. Z-score works immediately and managers can understand it."
+    },
+    {
+      "id": "sig-d2",
+      "question": "What data retention policy?",
+      "decision": "Raw data discarded after processing. Aggregates kept for 90 days. No message content stored ever.",
+      "rationale": "Privacy is core differentiator. Minimizing data reduces breach risk and builds trust."
+    }
+  ],
+  "no_gos": [
+    "Store message content or PR descriptions",
+    "Individual-level signal calculation",
+    "Real-time processing (batch only)",
+    "NLP/sentiment analysis",
+    "Predictive modeling or trend forecasting"
+  ],
+  "rabbit_holes": [
+    "Signal calibration could consume entire appetite — different teams have different baselines",
+    "Rate limiting from Slack/GitHub APIs could require complex queue logic",
+    "After-hours detection across timezones is trickier than it looks"
+  ],
+  "open_questions": [
+    "Should we store historical aggregates beyond 90 days?",
+    "What happens if batch job fails — do we retry, skip, or alert?"
+  ],
+  "has_hero_screens": false,
+  "mockup_status": "not-started",
+  "needs_spike": false
+}

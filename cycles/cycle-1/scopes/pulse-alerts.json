@@ -1,0 +1,125 @@
+{
+  "id": "pulse-alerts",
+  "title": "Threshold Detection + Email Notifications",
+  "description": "Monitor pulse score changes and send email alerts when thresholds are crossed (green→yellow, yellow→red). Include context about which signals changed.",
+  "scope_type": "backend",
+  "status": "shaped",
+  "hill_position": 0.0,
+  "appetite_weeks": 1,
+  "project_context": {
+    "is_new_project": true,
+    "is_mvp_scope": true,
+    "cycle_number": 1,
+    "mvp_rationale": "Actionability test. Without alerts, manager must remember to check dashboard. Alerts make Pulse push, not pull.",
+    "cycle_2_seeds": []
+  },
+  "tasks": [
+    {
+      "id": "alert-1",
+      "description": "Implement threshold detection: compare today's pulse score to yesterday's, detect crossing",
+      "status": "not-started",
+      "hill_impact": 0.2
+    },
+    {
+      "id": "alert-2",
+      "description": "Build email template: subject line, pulse score, which signals changed, link to dashboard",
+      "status": "not-started",
+      "hill_impact": 0.15
+    },
+    {
+      "id": "alert-3",
+      "description": "Integrate email service (SendGrid or Postmark)",
+      "status": "not-started",
+      "hill_impact": 0.1
+    },
+    {
+      "id": "alert-4",
+      "description": "Implement alert deduplication: don't send same alert twice within 24 hours",
+      "status": "not-started",
+      "hill_impact": 0.1
+    },
+    {
+      "id": "alert-5",
+      "description": "Build weekly summary email: pulse trend, top signals, team health tip",
+      "status": "not-started",
+      "hill_impact": 0.05
+    },
+    {
+      "id": "alert-6",
+      "description": "Add alert preferences UI: toggle alerts on/off, set email address",
+      "status": "not-started",
+      "hill_impact": 0.05
+    }
+  ],
+  "unknowns": [
+    {
+      "id": "alert-u1",
+      "description": "Which email provider has best deliverability and pricing for low volume?",
+      "resolved": false,
+      "resolution": null,
+      "risk": "low"
+    },
+    {
+      "id": "alert-u2",
+      "description": "Should we send alert on every threshold crossing or only on deterioration (ignore green recovery)?",
+      "resolved": false,
+      "resolution": null,
+      "risk": "low"
+    }
+  ],
+  "test_scenarios": [
+    {
+      "id": "ts1-alert",
+      "description": "Pulse score drops from 75 (green) to 55 (yellow). Alert email sent within 5 minutes.",
+      "priority": "critical"
+    },
+    {
+      "id": "ts2-alert",
+      "description": "Alert email includes: new score, which signals changed, brief context, link to dashboard",
+      "priority": "critical"
+    },
+    {
+      "id": "ts3-alert",
+      "description": "Score stays yellow for 3 days. No duplicate alerts sent.",
+      "priority": "high"
+    },
+    {
+      "id": "ts4-alert",
+      "description": "Weekly summary email sent every Monday with 4-week trend summary",
+      "priority": "medium"
+    }
+  ],
+  "architecture_decisions": [
+    {
+      "id": "alert-d1",
+      "question": "Email provider?",
+      "decision": "Postmark. Better deliverability reputation than SendGrid for transactional emails.",
+      "rationale": "Alert emails must land in inbox, not spam. Postmark has better reputation for transactional."
+    },
+    {
+      "id": "alert-d2",
+      "question": "Alert on improvement too?",
+      "decision": "No. Only alert on deterioration (green→yellow, yellow→red). Silent recovery is fine.",
+      "rationale": "Positive alerts create noise. Manager will see green on next dashboard visit."
+    }
+  ],
+  "no_gos": [
+    "SMS or push notifications",
+    "Slack alerts (circular — we read from Slack)",
+    "Custom threshold configuration (fixed: green>70, yellow 40-70, red<40)",
+    "Alert snoozing or scheduling",
+    "Multi-recipient alerts (manager only)"
+  ],
+  "rabbit_holes": [
+    "Email template design could expand into full design system work",
+    "Deliverability optimization (DKIM, SPF) could consume days",
+    "Alert fatigue is real — need careful frequency management"
+  ],
+  "open_questions": [
+    "What email address do we send from? (hello@pulseteam.app?)",
+    "Should we include unsubscribe link even for transactional emails?"
+  ],
+  "has_hero_screens": false,
+  "mockup_status": "not-started",
+  "needs_spike": false
+}

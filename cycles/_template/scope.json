@@ -1,0 +1,61 @@
+{
+  "id": "scope-id",
+  "title": "Scope Title",
+  "description": "What this scope builds",
+  "scope_type": "frontend",
+  "status": "shaped",
+  "hill_position": 0.0,
+  "appetite_weeks": 2,
+
+  "project_context": {
+    "is_new_project": false,
+    "is_mvp_scope": false,
+    "cycle_number": 1,
+    "mvp_rationale": null,
+    "cycle_2_seeds": []
+  },
+
+  "tasks": [
+    {
+      "id": "task-1",
+      "description": "First task",
+      "status": "not-started",
+      "hill_impact": 0.1
+    }
+  ],
+
+  "unknowns": [
+    {
+      "id": "unknown-1",
+      "description": "What we don't know yet",
+      "resolved": false,
+      "resolution": null,
+      "risk": "medium"
+    }
+  ],
+
+  "test_scenarios": [
+    {
+      "id": "scenario-1",
+      "description": "When [situation], then [outcome]",
+      "priority": "critical"
+    }
+  ],
+
+  "architecture_decisions": [
+    {
+      "id": "decision-1",
+      "question": "What we decided",
+      "decision": "What we chose",
+      "rationale": "Why"
+    }
+  ],
+
+  "no_gos": ["Things explicitly not in scope"],
+  "rabbit_holes": ["Tricky areas that could blow appetite"],
+  "open_questions": ["Questions that emerged during shaping"],
+
+  "has_hero_screens": false,
+  "mockup_status": "not-started",
+  "needs_spike": false
+}
