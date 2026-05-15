@@ -33,7 +33,18 @@ Based on scope JSON:
 |-----------|-------|----------|
 | `scope_type: "bug"` AND root cause clear | **Lightweight** | Fix directly → test → verify.sh → commit → PR |
 | `needs_spike: true` | **Spike** | Explore agent only → validation proof → update scope JSON |
-| All other scopes | **Full Pipeline** | Explore → checkpoint → Oracle → checkpoint → Implement → verify → checkpoint |
+| All other scopes | **Full Pipeline** | Explore → checkpoint → Plan → checkpoint → Review Plan → checkpoint → Implement → verify → checkpoint |
+
+---
+
+## Implementer: Two Modes
+
+The **implementer** agent wears two hats during `/work`:
+
+1. **Planner** (Step 2): Writes the implementation plan. Read-only + write plan document. No code.
+2. **Builder** (Step 5): Executes the approved plan. Writes code, tests, commits.
+
+This separation forces thinking before coding and gives the reviewer a concrete plan to challenge.
 
 ---
 
@@ -90,44 +101,108 @@ Do not proceed if human has concerns. Address them first.
 
 ---
 
-### Step 2: Oracle (Reviewer)
+### Step 2: Plan (Implementer — Planning Mode)
+
+**Spawn:** `task(category="deep", run_in_background=false)` or `task(category="visual-engineering", run_in_background=false)` for UI scopes
+
+**Prompt must include:**
+- Scope JSON (full content)
+- Research findings from Step 1
+- Pitch.md (relevant sections)
+- AGENTS.md (stack, constraints)
+- architecture.md
+- brand.md (if UI work)
+
+**Instructions for implementer:**
+- Do NOT write implementation code yet
+- Write an implementation plan document: `cycles/[current]/progress/[scope-id]-plan.md`
+- Break the scope into concrete implementation steps
+- Identify files to create/modify
+- Note any unknowns that need resolution before implementation
+- Include test strategy
+- Flag any deviations from the scope JSON
+
+**Output format:**
+```markdown
+# Implementation Plan: [scope-id]
+
+## Approach
+[High-level approach]
+
+## Files to Create
+- [file paths]
+
+## Files to Modify
+- [file paths]
+
+## Implementation Steps
+1. [step 1]
+2. [step 2]
+
+## Test Strategy
+- [how to test]
+
+## Unknowns
+- [what still needs figuring out]
+
+## Deviations from Scope
+- [anything different from the scope JSON]
+```
+
+---
+
+### 🛑 CHECKPOINT 2 — Human Review (Plan)
+
+Present plan to human:
+- "Implementation plan complete. Here's the approach: [2-3 sentence summary]"
+- "Files affected: [count]"
+- "Key unknowns: [list]"
+- "Any concerns before review?"
+
+**Wait for explicit confirmation before proceeding.**
+
+---
+
+### Step 3: Review Plan (Architecture Reviewer)
 
 **Spawn:** `task(subagent_type="oracle", run_in_background=true)`
 
 **Prompt must include:**
+- Implementation plan from Step 2
 - Scope JSON (full content)
-- Pitch.md (relevant sections)
 - Research findings from Step 1
 - AGENTS.md (constraints section)
 - architecture.md
 
-**Questions for Oracle:**
-- Does the scope fit the appetite?
+**Review checklist:**
+- Does the plan fit the appetite?
 - Are the architecture decisions sound?
 - Are there integration risks not captured?
+- Is the approach simpler than alternatives?
+- Are there hidden dependencies?
 - Would you approve this plan?
 
 **Wait for completion.** Read verdict carefully.
 
 **Verdict options:**
 - **GO** — proceed to implementation
-- **GO WITH CHANGES** — implement adjustments first
-- **NO-GO** — scope needs to return to shaping
+- **GO WITH CHANGES** — adjust plan first
+- **NO-GO** — plan needs rework or scope needs reshaping
 
 ---
 
-### 🛑 CHECKPOINT 2 — Human Review
+### 🛑 CHECKPOINT 3 — Human Review (Plan Verdict)
 
-Present Oracle verdict:
-- If GO: "Review passed. Proceed to implementation?"
-- If GO WITH CHANGES: "Reviewer suggests: [changes]. Approve these adjustments?"
-- If NO-GO: "Reviewer found blockers: [concerns]. Return to shaping?"
+Present reviewer verdict:
+- If GO: "Plan review passed. Proceed to implementation?"
+- If GO WITH CHANGES: "Reviewer suggests: [changes]. Approve adjustments?"
+- If NO-GO: "Reviewer found blockers: [concerns]. Rework plan?"
 
 **Wait for explicit confirmation before proceeding.**
 
 ---
 
-### Step 3: Mockup Generation (Conditional)
+### Step 4: Mockup Generation (Conditional)
 
 **Only if:** `has_hero_screens: true` AND `mockup_status != "approved"`
 
@@ -148,7 +223,7 @@ Generate 2-3 HTML mockup variants:
 
 ---
 
-### 🛑 CHECKPOINT 2.5 — Human Review (Mockups)
+### 🛑 CHECKPOINT 3.5 — Human Review (Mockups)
 
 Present all variants:
 - Describe design rationale for each
@@ -157,7 +232,7 @@ Present all variants:
 
 ---
 
-### Step 4: Implement
+### Step 5: Implement
 
 **Spawn:** `task(category="deep", run_in_background=false)` for backend/algorithm scopes
 **Spawn:** `task(category="visual-engineering", run_in_background=false)` for UI-heavy scopes
@@ -165,7 +240,8 @@ Present all variants:
 **Prompt must include:**
 - Scope JSON (full content)
 - Research findings (patterns, conventions)
-- Oracle verdict and adjustments
+- Approved implementation plan from Step 2
+- Reviewer verdict and adjustments from Step 3
 - Pitch.md (relevant sections)
 - AGENTS.md (stack, constraints, git protocol)
 - brand.md (if UI work)
@@ -173,6 +249,7 @@ Present all variants:
 - Path to breadboard (if exists)
 
 **Must instruct implementer:**
+- Follow the approved plan
 - Follow existing patterns from research
 - Write tests alongside code
 - Commit frequently with scope-prefixed messages
@@ -183,7 +260,7 @@ Present all variants:
 
 ---
 
-### Step 5: Verify
+### Step 6: Verify
 
 **Run:** `./verify.sh`
 
@@ -203,11 +280,12 @@ Present all variants:
 
 ---
 
-### 🛑 CHECKPOINT 3 — Human Review
+### 🛑 CHECKPOINT 4 — Human Review (Ready for QA)
 
 Present verification results:
-- "Verification passed. Ready for `/qa` in fresh session?"
-- Show: hill position, verify.sh status, test summary
+- "Implementation complete. Verification passed."
+- "Hill position: 1.0 (all tasks done)"
+- "Ready for `/qa` in fresh session?"
 
 **Wait for explicit confirmation before proceeding.**
 

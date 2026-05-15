@@ -1,267 +1,252 @@
-# Shape Ship for OhMyOpenCode
+# ShapeShip for OhMyOpenCode
 
-> **A Shape Up methodology harness for [OhMyOpenCode](https://github.com/ohmyopencode)** — porting the battle-tested Shape Ship v5 from Claude Code to OhMyOpenCode's agent architecture.
+> **A Shape Up methodology harness for [OhMyOpenAgent](https://github.com/ohmyopencode)** — using OMO as the runtime and Shape Up as the process, with tool-backed state persistence and 3-stream QA.
 
-[![Tests](https://img.shields.io/badge/tests-48%2F48%20passing-brightgreen)](./tests/test-workflow.sh)
-[![Shape Up](https://img.shields.io/badge/methodology-Shape%20Up-blue)](https://basecamp.com/shapeup)
+## Architecture
 
-## What This Is
-
-Shape Ship is a **development harness** — not a framework, not a boilerplate. It's a set of conventions, skills, and scripts that turn OhMyOpenCode into a disciplined Shape Up machine.
-
-### Key Features
-
-- **Three-mode shaping** — `/shape --new-project` for new products, `/shape --brand` for design systems, `/shape` for next features
-- **Four-agent pipeline** — Explore → Oracle → Implement → Verify with human checkpoints
-- **Deterministic verification** — `verify.sh` runs after every implementation
-- **Knowledge compounding** — Cycle learnings graduate into config via `/retro`
-- **Privacy-first** — No message content storage, team-level aggregation only
+```
+┌─────────────────────────────────────┐
+│  OMO (runtime)                      │
+│  - Sisyphus/Atlas orchestration      │
+│  - Boulder state management          │
+│  - Category routing (explore/oracle/ │
+│    deep/visual-engineering)          │
+│  - Session continuity                │
+│  - 5-agent review-work              │
+│  - Momus plan rejection              │
+├─────────────────────────────────────┤
+│  ShapeShip skills (methodology)      │
+│  - shape-up                         │
+│  - work-orchestration                │
+│  - qa-orchestration (+ 3 streams)   │
+│  - qa-criteria                       │
+│  - retro-orchestration               │
+│  - session-protocols                 │
+│  - frontend-design                  │
+├─────────────────────────────────────┤
+│  4 commands in opencode.json         │
+│  - /shape → shape-up skill           │
+│  - /work  → work-orchestration       │
+│  - /qa    → qa-orchestration         │
+│  - /retro → retro-orchestration      │
+├─────────────────────────────────────┤
+│  State tools plugin                  │
+│  - update_hill (hill chart tracking) │
+│  - checkpoint (audit trail)          │
+│  - verify_scope (run ./verify.sh)    │
+│  - compaction hook (state recovery)  │
+├─────────────────────────────────────┤
+│  Project files                       │
+│  - AGENTS.md (context injection)     │
+│  - product.md (vision)               │
+│  - architecture.md (decisions)       │
+│  - brand.md (design system)          │
+│  - verify.sh (deterministic checks)  │
+│  - cycles/ (shape up artifacts)      │
+└─────────────────────────────────────┘
+```
 
 ## Quick Start
 
-### 1. Install
+### 1. Install OMO
 
 ```bash
-# Clone into your project
 cd your-project
-git clone https://github.com/secondstackdev/shapeship-omo.git .
-
-# Or copy files manually
-cp -r shapeship-omo/* .
+opencode plugin oh-my-openagent
 ```
 
-### 2. Configure
-
-Edit these files with your project details:
+### 2. Apply the harness
 
 ```bash
-# Project context
-vim AGENTS.md          # Stack, NFRs, constraints, git protocol
-vim product.md          # Vision and users
-vim architecture.md     # Tech stack and principles
-vim verify.sh           # Add your project's verification steps
+cd your-project
+/path/to/shapeship-omo/scripts/install.sh .
 ```
 
-### 3. Shape
+### 3. Build the state tools plugin
 
 ```bash
-# New product: Phase 0 (vision) → Phase 1 (MVP) → Phase 2 (first pitch)
-# Sisyphus loads shape-up skill, interviews you, produces pitch.md + scope JSONs
-/shape --new-project
-
-# Existing product: next feature pitch
-/shape
-
-# Design system
-/shape --brand
+cd .opencode/plugin
+npm install
+npm run build
 ```
 
-### 4. Build
+### 4. Configure your project
+
+Edit these template files with your project details:
+
+- `AGENTS.md` — Stack, NFRs, constraints, git protocol, model routing
+- `product.md` — Vision and users
+- `architecture.md` — Tech stack and principles
+- `verify.sh` — Add your project's verification steps
+
+### 5. Start your first cycle
 
 ```bash
-# Sisyphus orchestrates: explore → checkpoint → oracle → checkpoint → implement → verify
-/work pulse-auth
+./scripts/init-cycle.sh cycle-1
 ```
 
-### 5. QA
+### 6. Shape
 
+```
+/shape --new-project    # New product: vision → MVP → pitch
+/shape --brand          # Design system only
+/shape                  # Next feature pitch
+```
+
+## Commands
+
+### `/shape` — Shape a Pitch
+
+Three modes:
+- `--new-project`: Product Vision → MVP Identification → First Pitch (creates `product.md`, triggers `--brand`)
+- `--brand`: Design system creation only (creates `brand.md`)
+- _(no flag)_: Standard next-feature pitch
+
+Creates:
+- `cycles/[current]/pitch.md`
+- `cycles/[current]/scopes/[scope-id].json` (one per scope)
+- `cycles/[current]/design/[scope-id]/breadboard.html`
+
+Includes adversarial Checkpoint 2.5 (simplicity, integration, scope honesty, future-PM, architecture stress tests).
+
+### `/work` — Build a Shaped Scope
+
+Three routes:
+- **Full Pipeline**: Explore → CP1 → Plan → CP2 → Oracle Review → CP3 → Implement → Verify → CP4
+- **Lightweight** (bug): Fix directly → test → verify.sh → PR
+- **Spike**: Investigate only (Hephaestus timebox) → validation proof
+
+Agent routing:
+| ShapeShip Role | OMO Category | Used For |
+|----------------|-------------|----------|
+| Researcher | `explore` | Read-only codebase exploration |
+| Reviewer/Oracle | `oracle` | Architecture review, GO/NO-GO |
+| Implementer | `deep` / `visual-engineering` | Plan + build |
+| Verifier | `deep` + verify_scope | Post-code verification |
+
+### `/qa` — Independent Quality Review
+
+**Must run in a fresh session.** Three review streams:
+
+| Stream | What | OMO Route | Checks |
+|--------|------|-----------|--------|
+| 1. Requirements & Edge Cases | Pitch scenario coverage, no-go compliance, edge case hunting | `deep` + `explore` | Every test_scenario tested, no-gos honoured, edge cases explored |
+| 2. Security | OWASP Top 10, input validation, auth, data exposure | `oracle` | A01–A07, dependency audit, injection, auth bypass |
+| 3. Architecture & Clean Code | Plan vs. implementation match, module boundaries, code quality | `oracle` | Deviations from plan, layer violations, type safety, dead code, pattern consistency |
+
+Severity triage: 🔴 BLOCKING (ship blocker) / 🟡 SHOULD FIX / 🟢 MINOR
+Any 🔴 = overall verdict is BLOCK.
+
+Output: `cycles/[current]/scopes/qa-[scope-id].md`
+
+### `/retro` — Cycle Retrospective & Graduation
+
+7-step process:
+1. Gather all cycle artifacts
+2. Summarise cycle
+3. Propose graduations (evidence-based, one per item)
+4. 🛑 STOP — human approves/rejects each
+5. Apply approved changes (one commit per file)
+6. Write `cycles/_seeds.md` for next cycle
+7. Write `cycles/[current]/retro.md`
+
+Graduations go to: AGENTS.md, skill files, verify.sh, architecture.md, brand.md, cycles/_seeds.md
+
+## Files
+
+```
+.opencode/
+  opencode.json              # Commands + OMO plugin config
+  command/
+    shape.md                 # /shape command template
+    work.md                  # /work command template
+    qa.md                    # /qa command template
+    retro.md                 # /retro command template
+  skills/
+    shape-up/SKILL.md        # Shape Up methodology
+    work-orchestration/SKILL.md  # Build pipeline
+    qa-orchestration/SKILL.md    # 3-stream QA review
+    qa-criteria/SKILL.md         # QA severity & coverage criteria
+    retro-orchestration/SKILL.md  # Retrospective & graduation
+    session-protocols/SKILL.md   # Progress notes & compaction
+    frontend-design/SKILL.md     # Brand-compliant UI
+  plugin/
+    src/index.ts             # State tools (update_hill, checkpoint, verify_scope)
+    package.json
+    tsconfig.json
+
+AGENTS.md                    # Context injection (replace with your project details)
+product.md                   # Product vision (template)
+architecture.md              # Tech stack & principles (template)
+verify.sh                    # Deterministic verification (template)
+scripts/
+  install.sh                 # Apply harness to any project
+  init-cycle.sh              # Create a new cycle from template
+  create-progress-note.sh    # Create progress notes
+  update-scope.sh            # Update scope JSON fields
+  mirror-learnings.sh        # Mirror OMO notepads to cycle learnings
+cycles/
+  _template/                 # Cycle template
+  _seeds.md                  # Seeds from previous retro
+  [current]/
+    cycle.json
+    pitch.md
+    learnings/
+    design/
+    progress/
+    scopes/
+```
+
+## What This Harness Does That OMO Doesn't
+
+| Feature | OMO Alone | With ShapeShip Harness |
+|---------|-----------|----------------------|
+| Methodology | General-purpose planning | Shape Up (appetites, struggling moments, pitches, scopes) |
+| Adversarial challenge | Momus review (plan quality) | + CP2.5 design stress tests (simplicity, scope honesty, future-PM) |
+| QA | 5-agent review-work (generic criteria) | + 3-stream QA (requirements/edge cases, security, architecture/clean code) |
+| State persistence | boulder.json (task tracking) | + .shapeship/state.json (hill charts, checkpoints, verify results) |
+| Context recovery | Auto-compaction | + State re-injection on compaction (hill position, last checkpoint) |
+| Cycle management | None | cycles/ directory, scope JSONs, progress notes, retros, learnings |
+| Retro graduation | None | Evidence-based proposals, human-gated, one commit per file |
+| New project shaping | Prometheus interview | + Phase 0 (vision), Phase 1 (MVP), Phase 2 (first pitch with appetite) |
+
+## What OMO Provides That We Use Directly
+
+- **Agent routing** — Sisyphus, Atlas, Hephaestus, Oracle, Momus, explore
+- **Boulder state** — Task tracking, session continuity, session resume
+- **review-work** — 5-agent parallel review (used for Stream 2 and 3)
+- **Session management** — Auto-compaction, progress tracking
+- **git-master** — Commit conventions, PR workflow
+- **Category routing** — `explore`, `oracle`, `deep`, `visual-engineering`
+
+## State Tools Plugin
+
+The thin plugin at `.opencode/plugin/` provides three tools and one hook:
+
+- **`update_hill`** — Move hill position for a scope (0.0 → 1.0). Persists to `.shapeship/state.json`.
+- **`checkpoint`** — Mark a human-gated decision with approved/changes_requested/blocked. Creates an audit trail.
+- **`verify_scope`** — Run `./verify.sh` and capture pass/fail result into state.
+- **`experimental.session.compacting`** — Re-injects state (hill positions, checkpoints) after context compaction so the LLM doesn't lose track.
+
+Build it:
 ```bash
-# Independent review in fresh session
-# Loads qa-criteria skill, checks scenarios, no-gos, design compliance
-/qa pulse-auth
+cd .opencode/plugin
+npm install
+npm run build
 ```
 
-### 6. Retro
+## Comparison with Shape Ship v5 (Claude Code)
 
-```bash
-# Cycle retrospective: gather → propose → checkpoint → apply → seeds
-/retro
-```
-
-## File Structure
-
-```
-.
-├── AGENTS.md                           # Project context (replaces CLAUDE.md)
-├── product.md                          # Vision (enriched by --new-project)
-├── architecture.md                     # Cross-cycle principles
-├── verify.sh                           # Deterministic verification script
-├── README.md                           # This file
-│
-├── .opencode/
-│   └── skills/
-│       ├── shape-up/SKILL.md           # Shaping methodology (3 modes)
-│       ├── qa-criteria/SKILL.md        # QA heuristics (severity triage)
-│       ├── session-protocols/SKILL.md  # Progress tracking
-│       ├── frontend-design/SKILL.md    # Design system compliance
-│       ├── work-orchestration/SKILL.md # /work pipeline (explore→oracle→implement)
-│       ├── qa-orchestration/SKILL.md   # /qa workflow (independent review)
-│       └── retro-orchestration/SKILL.md # /retro workflow (knowledge graduation)
-│
-├── scripts/
-│   ├── update-scope.sh                 # Update scope JSON fields
-│   ├── create-progress-note.sh         # Generate progress note
-│   ├── init-cycle.sh                   # Initialize new cycle from template
-│   └── mirror-learnings.sh            # Mirror .sisyphus notepads to cycles
-│
-├── tests/
-│   └── test-workflow.sh               # End-to-end test (48 assertions)
-│
-└── cycles/
-    ├── _template/                      # Templates for new cycles
-    │   ├── cycle.json
-    │   ├── pitch.md
-    │   ├── retro.md
-    │   ├── scope.json
-    │   └── learnings/
-    │       ├── conventions.md
-    │       ├── gotchas.md
-    │       └── decisions.md
-    │
-    └── [cycle-name]/                   # Created by init-cycle.sh or /shape
-        ├── cycle.json
-        ├── pitch.md
-        ├── retro.md
-        ├── mvp-brief.md               # (new-project mode only)
-        ├── learnings/
-        │   ├── conventions.md
-        │   ├── gotchas.md
-        │   └── decisions.md
-        ├── scopes/
-        │   ├── [scope-id].json
-        │   └── qa-[scope-id].md
-        ├── design/
-        │   └── [scope-id]/
-        │       ├── breadboard.html
-        │       └── mockup-approved.html
-        └── progress/
-            └── [YYYY-MM-DD]-[scope-id]-[brief].md
-```
-
-## How It Works
-
-### The `/work` Pipeline
-
-```
-Explore (category=explore)
-  ↓
-🛑 CHECKPOINT 1 — Human reviews research findings
-  ↓
-Oracle (subagent_type=oracle)
-  ↓
-🛑 CHECKPOINT 2 — Human reviews GO/NO-GO
-  ↓
-Mockup (if has_hero_screens, load frontend-design skill)
-  ↓
-🛑 CHECKPOINT 2.5 — Human selects mockup variant
-  ↓
-Implement (category=deep or visual-engineering)
-  ↓
-Verify (./verify.sh + lsp_diagnostics + tests)
-  ↓
-🛑 CHECKPOINT 3 — Human confirms ready for QA
-```
-
-### Scope JSON
-
-Every scope is a JSON file with structured fields:
-
-```json
-{
-  "id": "pulse-auth",
-  "title": "OAuth Integrations + Team Setup",
-  "scope_type": "full-stack",
-  "status": "shaped",
-  "hill_position": 0.0,
-  "appetite_weeks": 1.5,
-  "project_context": {
-    "is_new_project": true,
-    "is_mvp_scope": true,
-    "cycle_number": 1,
-    "mvp_rationale": "Without OAuth, no data flows...",
-    "cycle_2_seeds": []
-  },
-  "tasks": [...],
-  "unknowns": [...],
-  "test_scenarios": [...],
-  "architecture_decisions": [...],
-  "no_gos": ["Store message content", "Request write permissions"],
-  "rabbit_holes": ["Slack bot vs workspace token"],
-  "open_questions": ["Should we support reconnecting?"]
-}
-```
-
-### Test Scenarios
-
-The QA process verifies each test scenario:
-
-| Scenario ID | Description | Result |
-|---|---|---|
-| ts1-auth | Manager clicks 'Connect Slack', grants permissions | PASS |
-| ts2-auth | Manager adds 3 team members, saves successfully | PASS |
-| ts3-auth | OAuth token encrypted, never exposed in frontend | PASS |
-
-### Severity Triage
-
-| Emoji | Severity | Examples |
-|-------|----------|----------|
-| 🔴 | BLOCKING | Pitch scenario fails, security vuln, verify.sh fails |
-| 🟡 | SHOULD FIX | Edge case, accessibility, missing test, perf regression |
-| 🟢 | MINOR | Layout nit, copy inconsistency |
-
-## Differences from Claude Code Shape Ship
-
-| Feature | Claude Code | OhMyOpenCode |
-|---------|-------------|--------------|
-| **Orchestrator** | Claude (self-orchestrated) | Sisyphus (dedicated) |
-| **Agents** | Persistent with memory | Ephemeral, context-passed |
-| **Hooks** | `PostToolUse`, `Stop` | Built into verification loop |
-| **QA** | Verifier agent | `review-work` skill (5 parallel) |
-| **Context file** | `CLAUDE.md` | `AGENTS.md` |
-| **Compaction** | Manual `/compact` | Automatic |
-| **Token routing** | Explicit Haiku delegation | Category-based automatic |
-
-## Example: Pulse (Team Health Dashboard)
-
-The `cycles/cycle-1/` directory contains a complete worked example:
-
-- **product.md** — Full vision with 3 user types and 5 riskiest assumptions
-- **mvp-brief.md** — Explicit exclusions (10 things NOT in v1)
-- **pitch.md** — 6-week pitch with rabbit holes, no-gos, test scenarios
-- **4 scopes** — `pulse-auth`, `pulse-signals`, `pulse-dashboard`, `pulse-alerts`
-
-Run the test suite to validate:
-
-```bash
-./tests/test-workflow.sh
-# 48/48 tests passing
-```
-
-## Testing
-
-```bash
-# Run full test suite
-./tests/test-workflow.sh
-
-# Test a specific scope
-./scripts/update-scope.sh pulse-auth hill_position 0.5
-./scripts/create-progress-note.sh pulse-auth "oauth-complete"
-```
-
-## Contributing
-
-1. Shape a feature using `/shape`
-2. Build it using `/work`
-3. QA it using `/qa`
-4. Graduate learnings using `/retro`
-
-The harness improves itself through retrospectives. Every cycle makes the next one better.
-
-## Credits
-
-- **Shape Up** by [Basecamp](https://basecamp.com/shapeup) — the methodology
-- **Shape Ship v5** by [secondstackdev](https://github.com/secondstackdev/shapeship) — the original Claude Code harness
-- **OhMyOpenCode** — the execution substrate
+| Aspect | SS v5 (Claude Code) | This Harness (OMO) |
+|--------|---------------------|---------------------|
+| Agent isolation | Hard tool restrictions per agent | Prompt-guided categories (OMO routes) |
+| State | Session-only, no persistence | `.shapeship/state.json` persists across sessions |
+| Compaction | Manual `/compact` | Auto + state re-injection |
+| QA streams | 5 qualitative checks, sequential | 3 explicit streams (requirements, security, architecture) |
+| Architecture review | Pre-code only (in /work) | Pre-code + post-code (in /qa Stream 3) |
+| New project shaping | Not supported | Phase 0 (vision) + Phase 1 (MVP) + Phase 2 (pitch) |
+| Parallel review | Sequential only | OMO's 5-agent review-work available |
+| Git worktrees | Claude Code built-in | Not yet (future: boulder.json worktree tracking) |
 
 ## License
 

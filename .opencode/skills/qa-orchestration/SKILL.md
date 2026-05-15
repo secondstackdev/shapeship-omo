@@ -44,9 +44,17 @@ Before starting `/qa`:
 
 ---
 
-### Step 2: Qualitative Review
+### Step 2: Three-Stream Review
 
-#### 2.1 Test Scenario Coverage
+Run three independent review streams. Streams 1 and 2 can run in parallel. Stream 3 runs after both complete.
+
+---
+
+#### Stream 1: Requirements & Edge Cases
+
+**Route:** `deep` category for functional testing, `explore` category for codebase-wide edge case hunting.
+
+##### 2.1 Test Scenario Coverage
 
 For each `test_scenarios[]` in scope JSON:
 
@@ -78,7 +86,76 @@ For each `no_gos[]`:
 
 **If any no-go was violated:** 🔴 BLOCKING
 
-#### 2.3 Design Compliance (UI Scopes Only)
+#### 2.3 Edge Case Hunting
+
+Actively seek edge cases the build missed:
+- Empty input, null values, very long strings, unicode, negative numbers
+- Concurrent requests, race conditions, timeout scenarios
+- Missing optional fields, wrong types, boundary values
+- What happens when external dependencies fail (API down, DB timeout)?
+
+Document each edge case with: input, expected behavior, actual behavior.
+
+---
+
+#### Stream 2: Security
+
+**Route:** `oracle` category with security mindset. Reads all changed files looking for vulnerabilities.
+
+##### 2.4 Security Assessment (OWASP Top 10 Quick Scan)
+
+Check for:
+- **A01 — Broken Access Control:** Auth bypass, privilege escalation, missing auth checks
+- **A02 — Cryptographic Failures:** Sensitive data exposed, weak hashing, hardcoded secrets
+- **A03 — Injection:** SQL injection, XSS, command injection, template injection
+- **A04 — Insecure Design:** Missing rate limiting, no CSRF protection, predictable IDs
+- **A05 — Security Misconfiguration:** Default credentials, verbose errors in production
+- **A07 — Identification Failures:** Weak passwords, missing MFA, session fixation
+- Input validation: Every user input validated on server side?
+- Auth/Authz: Every endpoint checks authorization, not just authentication?
+- Data exposure: Any PII logged? Any API returning more data than needed?
+- Dependencies: Run `npm audit` or equivalent — any known CVEs?
+
+Any security issue = 🔴 BLOCKING
+
+---
+
+#### Stream 3: Architecture & Clean Code
+
+**Route:** `oracle` category, reviewing IMPLEMENTATION against the APPROVED PLAN. This is separate from the pre-code oracle review in `/work` Step 3.
+
+> **Important:** This stream checks the code that was actually written, not the plan that was approved. Don't reuse pre-code review context. Approach the code fresh: "Does this implementation actually follow the architecture we approved?"
+
+##### 2.5 Plan vs. Implementation Match
+
+Compare the approved implementation plan against the actual code:
+- Were all planned files created/modified?
+- Were any unplanned files changed?
+- For each deviation: is it justified by unknowns resolved during build, or is it scope creep?
+
+##### 2.6 Architectural Adherence
+
+- Are module boundaries respected? No layer violations (UI importing data layer, business logic in controllers)?
+- Were architectural decisions from `architecture.md` followed?
+- Is the code extensible? Can the next scope add features without refactoring?
+
+##### 2.7 Code Quality
+
+- Type safety: No `any` types, no `@ts-ignore`, no `as unknown as`
+- Error handling: No empty catch blocks, errors are logged and surfaced consistently
+- Dead code: No unused imports, unreachable branches, commented-out code
+- Pattern consistency: API calls follow same pattern, state management consistent, component structure follows conventions
+- Test quality: Tests assert meaningful behavior, not just "doesn't throw"
+
+| Severity | Example |
+|----------|---------|
+| 🔴 BLOCKING | Layer violation, architectural decision violated, auth boundary missing |
+| 🟡 SHOULD FIX | Inconsistent error handling, `any` type leak, dead code, poor test assertion |
+| 🟢 MINOR | Style inconsistency, minor pattern deviation |
+
+---
+
+#### 2.8 Design Compliance (UI Scopes Only)
 
 For scopes with `has_hero_screens: true`:
 
@@ -106,17 +183,6 @@ Check for:
 - CORS misconfiguration
 
 Any security issue = 🔴 BLOCKING
-
-#### 2.5 Code Quality
-
-Check for:
-- Type safety (no `as any`, no `@ts-ignore`)
-- Error handling (no empty catch blocks)
-- Test coverage (not just happy path)
-- Dead code removal
-- Consistent patterns with rest of codebase
-
-Issues here = 🟡 or 🟢 depending on severity.
 
 ---
 

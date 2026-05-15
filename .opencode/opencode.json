@@ -1,0 +1,26 @@
+{
+  "$schema": "https://opencode.ai/config.schema.json",
+
+  "plugin": [
+    "oh-my-openagent"
+  ],
+
+  "command": {
+    "shape": {
+      "template": "Load the shape-up skill. Follow the /shape command workflow from .opencode/command/shape.md. Determine mode from the user's message or flag: --new-project for new products (Phase 0→1→2), --brand for design system only, or standard for next-feature pitches. Read AGENTS.md, product.md, and architecture.md first. Execute the appropriate phase sequence with checkpoints.",
+      "description": "Shape a pitch: new project, brand, or next feature"
+    },
+    "work": {
+      "template": "Load the work-orchestration skill. Follow the /work command workflow from .opencode/command/work.md. Read the scope JSON for the given scope ID. Determine route: full pipeline, lightweight (bug), or spike. Execute the pipeline with checkpoints. Use explore category for research, oracle category for review, deep category for planning and implementation. Run verify.sh after implementation.",
+      "description": "Build a shaped scope: full pipeline, bug fix, or spike"
+    },
+    "qa": {
+      "template": "Load the qa-orchestration and qa-criteria skills. Follow the /qa command workflow from .opencode/command/qa.md. IMPORTANT: This must be a FRESH session — do not read progress notes or build context. Read only the scope JSON, pitch.md, brand.md, and approved mockups. Run the 3-stream review: Stream 1 (Requirements & Edge Cases), Stream 2 (Security — OWASP Top 10), Stream 3 (Architecture & Clean Code — compare implementation against approved plan). Use oracle category for Streams 2 and 3. Write findings to cycles/[current]/scopes/qa-[scope-id].md with severity triage.",
+      "description": "Independent QA review: 3-stream (requirements, security, architecture)"
+    },
+    "retro": {
+      "template": "Load the retro-orchestration skill. Follow the /retro command workflow from .opencode/command/retro.md. Gather all cycle artifacts, propose evidence-based graduations, present ALL proposals before applying any. Each graduation must cite a specific incident and name a destination file. One commit per file.",
+      "description": "Cycle retrospective: gather, propose graduations, apply approved changes"
+    }
+  }
+}
